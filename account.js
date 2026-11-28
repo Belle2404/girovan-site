@@ -22,6 +22,11 @@ function show(next, message = '') {
   feedback.textContent = message;
   form.hidden = next === 'dashboard';
   el('dashboard').hidden = next !== 'dashboard';
+  el('auth-card').hidden = next === 'dashboard';
+  document.body.classList.toggle('signed-in', next === 'dashboard');
+  if (next !== 'dashboard' && sections.includes(location.hash.slice(1))) {
+    history.replaceState(null, '', location.pathname);
+  }
   el('account-options').hidden = next === 'dashboard';
   for (const [name, visible] of Object.entries({
     email: ['login', 'register', 'recover'].includes(next),
@@ -100,6 +105,119 @@ async function currentSession() {
   }
 }
 
+// Community: same tables and filters the app uses for "Le mie recensioni"
+// and "Le mie proposte". Read-only; changes stay in the app.
+const placeTypes = {
+  parcheggio: 'Parcheggio', parcheggioCamper: 'Parcheggio camper',
+  areaSosta: 'Area sosta', areaServizi: 'Area servizi', campeggio: 'Campeggio'
+};
+const placeStates = {
+  pending: 'In attesa', approved: 'Confermato', rejected: 'Rifiutato', withdrawn: 'Ritirato'
+};
+const dateFormat = new Intl.DateTimeFormat('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+let places = [];
+let placeFilter = 'all';
+
+function listItem(title, details, badge) {
+  const item = document.createElement('li');
+  const head = document.createElement('div');
+  head.className = 'contrib-head';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  head.append(strong);
+  if (badge) {
+    const span = document.createElement('span');
+    span.className = 'state state-' + badge[0];
+    span.textContent = badge[1];
+    head.append(span);
+  }
+  item.append(head);
+  for (const text of details.filter(Boolean)) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    item.append(p);
+  }
+  return item;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : dateFormat.format(date);
+}
+
+function renderPlaces() {
+  const shown = places.filter(place => placeFilter === 'all' || place.state === placeFilter);
+  el('places').replaceChildren(...shown.map(place => listItem(place.name,
+    [[placeTypes[place.type] || 'Luogo', formatDate(place.created)].filter(Boolean).join(' · '),
+     place.note && 'Nota della verifica: ' + place.note],
+    [place.state, placeStates[place.state] || 'In attesa'])));
+  el('places-status').textContent = shown.length ? '' : places.length
+    ? 'Nessun luogo con questo stato.' : 'Non hai ancora proposto luoghi.';
+}
+
+async function loadCommunity(token, userId) {
+  const stale = () => mode !== 'dashboard' || readSession()?.access_token !== token;
+  const id = encodeURIComponent(userId);
+  el('reviews').replaceChildren();
+  el('places').replaceChildren();
+  el('reviews-status').textContent = 'Caricamento…';
+  el('places-status').textContent = 'Caricamento…';
+  places = [];
+
+  request('/rest/v1/poi_submissions?select=*&submitted_by=eq.' + id +
+    '&owner_hidden_at=is.null&order=created_at.desc', {token}).then(rows => {
+    if (stale()) return;
+    places = (Array.isArray(rows) ? rows : []).map(row => ({
+      name: row.name || 'Luogo senza nome', type: row.poi_type, created: row.created_at,
+      note: row.reviewer_note,
+      state: row.withdrawn_at && row.status !== 'approved' ? 'withdrawn' : row.status || 'pending'
+    }));
+    renderPlaces();
+  }).catch(() => {
+    if (!stale()) el('places-status').textContent = 'Non riesco a caricare i luoghi. Riprova più tardi.';
+  });
+
+  try {
+    const reviews = await request('/rest/v1/poi_reviews?select=place_id,cleanliness,services_rating,' +
+      'safety_rating,value_rating,comment,created_at,updated_at&author_id=eq.' + id +
+      '&order=updated_at.desc', {token});
+    if (stale()) return;
+    if (!Array.isArray(reviews) || !reviews.length) {
+      el('reviews-status').textContent = 'Non hai ancora scritto recensioni.';
+      return;
+    }
+    const names = new Map();
+    try {
+      const ids = [...new Set(reviews.map(r => r.place_id))]
+        .map(value => '"' + String(value).replace(/["\\]/g, '\\$&') + '"').join(',');
+      const profiles = await request('/rest/v1/poi_profiles?select=place_id,name&place_id=in.' +
+        encodeURIComponent('(' + ids + ')'), {token});
+      for (const profile of profiles || []) names.set(profile.place_id, profile.name);
+    } catch { /* Names are optional: reviews are still shown. */ }
+    if (stale()) return;
+    el('reviews').replaceChildren(...reviews.map(review => {
+      const average = (review.cleanliness + review.services_rating + review.safety_rating + review.value_rating) / 4;
+      return listItem(names.get(review.place_id) || 'Luogo recensito',
+        ['★ ' + average.toLocaleString('it-IT', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' / 5 · ' +
+          formatDate(review.updated_at || review.created_at),
+         review.comment?.trim() || 'Nessun commento']);
+    }));
+    el('reviews-status').textContent = '';
+  } catch {
+    if (!stale()) el('reviews-status').textContent = 'Non riesco a caricare le recensioni. Riprova più tardi.';
+  }
+}
+
+document.querySelector('.filters').addEventListener('click', event => {
+  const filter = event.target.dataset.filter;
+  if (!filter) return;
+  placeFilter = filter;
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button === event.target));
+  });
+  renderPlaces();
+});
+
 async function loadAccount() {
   const session = await currentSession();
   if (!session) return show('login');
@@ -111,21 +229,64 @@ async function loadAccount() {
     return show('login', 'La sessione è scaduta. Accedi di nuovo.');
   }
   el('profile-email').textContent = user.email;
-  el('plan').textContent = 'Verifica in corso…';
-  el('plan-badge').hidden = true;
+  setProfileName('');
+  setPlan('Verifica in corso…', false);
   show('dashboard');
+  openSection(section);
+  loadCommunity(session.access_token, user.id);
+  loadProfile(session.access_token, user.id);
   try {
     const result = await request('/functions/v1/roadvan-api', {
       data: {action: 'account-plan'}, token: session.access_token
     });
     if (mode !== 'dashboard' || !readSession()) return;
     if (!['base', 'pro'].includes(result?.plan)) throw new Error();
-    el('plan').textContent = result.plan === 'pro' ? 'Pro' : 'Base';
-    el('plan-badge').hidden = false;
+    setPlan(result.plan === 'pro' ? 'Pro' : 'Base', true);
   } catch {
-    if (mode === 'dashboard') el('plan').textContent = 'Non disponibile al momento';
+    if (mode === 'dashboard') setPlan('Non disponibile al momento', false);
   }
 }
+
+function setPlan(text, active) {
+  el('plan').textContent = text;
+  el('profile-plan').textContent = text;
+  el('plan-badge').hidden = !active;
+}
+
+function setProfileName(username) {
+  el('profile-username').textContent = username || '—';
+  el('profile-name').textContent = username || el('profile-email').textContent;
+  el('avatar').textContent = (username || el('profile-email').textContent || '?').trim().charAt(0).toUpperCase();
+}
+
+async function loadProfile(token, userId) {
+  try {
+    const rows = await request('/rest/v1/user_profiles?select=username&user_id=eq.' +
+      encodeURIComponent(userId), {token});
+    if (mode !== 'dashboard' || readSession()?.access_token !== token) return;
+    if (rows?.[0]?.username) setProfileName(rows[0].username);
+  } catch { /* The email remains visible. */ }
+}
+
+// Sub-menu of the personal area: one panel at a time, remembered in the URL hash.
+const sections = ['profilo', 'abbonamento', 'community'];
+let section = 'profilo';
+
+function openSection(name, focus = false) {
+  section = sections.includes(name) ? name : 'profilo';
+  for (const id of sections) el(id).hidden = id !== section;
+  document.querySelectorAll('[data-section]').forEach(button => {
+    if (button.dataset.section === section) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  if (location.hash.slice(1) !== section) history.replaceState(null, '', '#' + section);
+  if (focus) el(section).focus({preventScroll: true});
+}
+
+document.querySelector('.account-nav').addEventListener('click', event => {
+  const name = event.target.closest('[data-section]')?.dataset.section;
+  if (name) openSection(name, true);
+});
 
 async function emailFlow(kind, data) {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
@@ -149,7 +310,9 @@ async function initialize() {
   const url = new URL(location.href);
   const code = url.searchParams.get('code');
   const fragment = new URLSearchParams(url.hash.slice(1));
-  if (url.search || url.hash) history.replaceState(null, '', url.pathname);
+  const wanted = url.hash.slice(1);
+  if (sections.includes(wanted)) section = wanted;
+  if (url.search || (url.hash && !sections.includes(wanted))) history.replaceState(null, '', url.pathname);
   if (url.searchParams.has('error') || fragment.has('error') || fragment.has('access_token')) {
     return show('login', 'Link non valido o scaduto. Richiedine uno nuovo.');
   }

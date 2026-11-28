@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Area personale — RoadVan</title>
-<link rel="stylesheet" href="style.css?v=2026-11-28"><link rel="stylesheet" href="account.css">
+<link rel="stylesheet" href="style.css?v=2026-11-28b"><link rel="stylesheet" href="account.css?v=2026-11-28b">
 <meta name="referrer" content="no-referrer">
 <script src="account-config.js" defer></script>
-<script src="account.js" defer></script>
+<script src="account.js?v=2026-11-28b" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./">↗ RoadVan.</a><a class="text-link" href="./">Torna al sito</a></header>
@@ -14,7 +14,7 @@
   <p class="eyebrow">Area personale</p>
   <h1>Il tuo account.<br><em>La tua strada.</em></h1>
   <p class="account-note">Accedi con lo stesso account che usi nell’app RoadVan.</p>
-  <section class="account-card" aria-labelledby="account-title">
+  <section id="auth-card" class="account-card" aria-labelledby="account-title">
     <h2 id="account-title">Accesso</h2>
     <p id="feedback" role="status" aria-live="polite"></p>
     <form id="account-form" method="post" hidden>
@@ -29,15 +29,52 @@
       <button type="button" data-mode="register">Crea un account</button>
       <button type="button" data-mode="recover">Password dimenticata?</button>
     </div>
-    <div id="dashboard" hidden>
-      <p id="profile-email"></p>
+  </section>
+  <div id="dashboard" class="dashboard" hidden>
+    <nav class="account-nav" aria-label="Sezioni dell’area personale">
+      <button type="button" data-section="profilo">Profilo</button>
+      <button type="button" data-section="abbonamento">Abbonamento</button>
+      <button type="button" data-section="community">Community</button>
+    </nav>
+    <div class="account-panels">
+    <section id="profilo" class="account-card panel" aria-labelledby="profilo-title" tabindex="-1">
+      <div class="profile-head">
+        <span id="avatar" class="avatar" aria-hidden="true"></span>
+        <div><h2 id="profilo-title">Profilo</h2><p id="profile-name" class="profile-name"></p></div>
+      </div>
+      <dl class="profile-data">
+        <div><dt>Nome utente</dt><dd id="profile-username">—</dd></div>
+        <div><dt>Indirizzo email</dt><dd id="profile-email"></dd></div>
+        <div><dt>Piano</dt><dd id="profile-plan">—</dd></div>
+      </dl>
+      <p class="panel-note">Nome utente e foto si modificano dall’app RoadVan.</p>
+      <button id="logout" class="account-exit" type="button">Esci dall’account</button>
+    </section>
+    <section id="abbonamento" class="account-card panel" aria-labelledby="abbonamento-title" tabindex="-1" hidden>
+      <h2 id="abbonamento-title">Abbonamento</h2>
       <div class="plan-card"><span>Il tuo piano</span><strong id="plan"></strong><span id="plan-badge" class="plan-badge" hidden>Attivo</span></div>
       <h3>Acquisto abbonamenti</h3>
-      <p>In futuro potrai acquistare un abbonamento da qui. Gli acquisti non sono ancora disponibili.</p>
+      <p class="panel-note">In futuro potrai acquistare un abbonamento da qui. Gli acquisti non sono ancora disponibili.</p>
       <button class="button" disabled>Acquista abbonamento</button>
-      <button id="logout" class="account-exit" type="button">Esci dall’account</button>
+    </section>
+    <section id="community" class="account-card panel" aria-labelledby="community-title" tabindex="-1" hidden>
+    <h2 id="community-title">Community</h2>
+    <p class="community-intro">Le recensioni e i luoghi che hai condiviso dall’app RoadVan.</p>
+    <h3>Le mie recensioni</h3>
+    <p id="reviews-status" class="list-status" role="status"></p>
+    <ul id="reviews" class="contrib-list"></ul>
+    <h3>I miei luoghi</h3>
+    <div class="filters" role="group" aria-label="Filtra i luoghi per stato">
+      <button type="button" data-filter="all" aria-pressed="true">Tutti</button>
+      <button type="button" data-filter="pending" aria-pressed="false">In attesa</button>
+      <button type="button" data-filter="approved" aria-pressed="false">Confermati</button>
+      <button type="button" data-filter="rejected" aria-pressed="false">Rifiutati</button>
     </div>
-  </section>
+    <p id="places-status" class="list-status" role="status"></p>
+    <ul id="places" class="contrib-list"></ul>
+    </section>
+    </div>
+  </div>
 </main>
 <footer><a class="brand" href="./">↗ RoadVan.</a><span>Area personale · Anteprima</span></footer>
 </body></html>
