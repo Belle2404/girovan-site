@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Area personale — RoadVan</title>
+<link rel="stylesheet" href="style.css?v=2026-11-28"><link rel="stylesheet" href="account.css">
+<meta name="referrer" content="no-referrer">
+<script src="account-config.js" defer></script>
+<script src="account.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./">↗ RoadVan.</a><a class="text-link" href="./">Torna al sito</a></header>
+<main class="account-main">
+  <p class="eyebrow">Area personale</p>
+  <h1>Il tuo account.<br><em>La tua strada.</em></h1>
+  <p class="account-note">Accedi con lo stesso account che usi nell’app RoadVan.</p>
+  <section class="account-card" aria-labelledby="account-title">
+    <h2 id="account-title">Accesso</h2>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <form id="account-form" method="post" hidden>
+      <label id="username-field" hidden>Nome utente<input id="username" name="username" autocomplete="nickname" minlength="3" maxlength="24"></label>
+      <label id="email-field">Indirizzo email<input id="email" name="email" type="email" autocomplete="username" maxlength="254"></label>
+      <label id="password-field">Password<input id="password" name="password" type="password" maxlength="128" aria-describedby="password-hint"><small id="password-hint" hidden>Almeno 8 caratteri.</small></label>
+      <label id="confirm-field" hidden>Conferma password<input id="confirm" name="confirm" type="password" autocomplete="new-password" maxlength="128"></label>
+      <button class="button" id="submit" type="submit">Accedi</button>
+    </form>
+    <div id="account-options" class="account-options" hidden>
+      <button type="button" data-mode="login">Accedi</button>
+      <button type="button" data-mode="register">Crea un account</button>
+      <button type="button" data-mode="recover">Password dimenticata?</button>
+    </div>
+    <div id="dashboard" hidden>
+      <p id="profile-email"></p>
+      <div class="plan-card"><span>Il tuo piano</span><strong id="plan"></strong><span id="plan-badge" class="plan-badge" hidden>Attivo</span></div>
+      <h3>Acquisto abbonamenti</h3>
+      <p>In futuro potrai acquistare un abbonamento da qui. Gli acquisti non sono ancora disponibili.</p>
+      <button class="button" disabled>Acquista abbonamento</button>
+      <button id="logout" class="account-exit" type="button">Esci dall’account</button>
+    </div>
+  </section>
+</main>
+<footer><a class="brand" href="./">↗ RoadVan.</a><span>Area personale · Anteprima</span></footer>
+</body></html>
