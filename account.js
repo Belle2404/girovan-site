@@ -403,4 +403,25 @@ el('logout').addEventListener('click', async () => {
   } catch { /* Browser credentials are already cleared. */ }
 });
 
+el('delete-account').addEventListener('click', async () => {
+  const conferma = confirm('Eliminare per sempre il tuo account RoadVan? Profilo, recensioni, foto, luoghi proposti e preferiti verranno cancellati e non si potranno recuperare.');
+  if (!conferma) return;
+  const button = el('delete-account');
+  button.disabled = true;
+  try {
+    const session = await currentSession();
+    if (!session) return show('login', 'La sessione è scaduta. Accedi di nuovo per eliminare l’account.');
+    const result = await request('/functions/v1/roadvan-api', {
+      data: {action: 'delete-account', confirm: true}, token: session.access_token
+    });
+    if (!result?.deleted) throw new Error('Eliminazione non riuscita. Riprova tra poco.');
+    sessionStorage.removeItem(sessionKey);
+    show('login', 'Il tuo account RoadVan è stato eliminato.');
+  } catch (error) {
+    alert(error.message || 'Eliminazione non riuscita. Riprova tra poco.');
+  } finally {
+    button.disabled = false;
+  }
+});
+
 initialize().catch(error => show('login', error.message));

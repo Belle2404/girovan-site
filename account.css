@@ -61,3 +61,8 @@
 .profile-data dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
 #dashboard .panel-note{margin:18px 0}
 @media(max-width:760px){.dashboard{grid-template-columns:1fr;gap:16px}.account-nav{flex-direction:row;position:static;background:#e8e8ed;border-radius:14px;padding:4px;gap:4px;font-size:14px}.account-nav button{flex:1;text-align:center;padding:9px 4px;border-radius:10px}.account-nav button:hover{background:#ffffff80}}
+.delete-box{margin-top:28px;padding-top:20px;border-top:1px solid #e3e3e8}
+.delete-box h3{margin:0 0 6px}
+.delete-button{background:none;border:1px solid #c62828;color:#c62828;border-radius:22px;padding:9px 16px;font-size:15px;cursor:pointer}
+.delete-button:hover{background:#fdecec}
+.delete-button:disabled{opacity:.5;cursor:default}
