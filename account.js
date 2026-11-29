@@ -404,7 +404,7 @@ el('logout').addEventListener('click', async () => {
 });
 
 el('delete-account').addEventListener('click', async () => {
-  const conferma = confirm('Eliminare per sempre il tuo account RoadVan? Profilo, recensioni, foto, luoghi proposti e preferiti verranno cancellati e non si potranno recuperare.');
+  const conferma = confirm('Eliminare per sempre il tuo account RoadVan? Profilo, recensioni, foto, proposte in attesa o rifiutate e preferiti verranno cancellati e non si potranno recuperare. I luoghi già approvati restano sulla mappa senza il tuo nome.');
   if (!conferma) return;
   const button = el('delete-account');
   button.disabled = true;
