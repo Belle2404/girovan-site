@@ -1,3 +1,4 @@
+const TERMS_VERSION = '2026-11-30';
 const el = id => document.getElementById(id);
 const form = el('account-form');
 const feedback = el('feedback');
@@ -32,7 +33,8 @@ function show(next, message = '') {
     email: ['login', 'register', 'recover'].includes(next),
     password: ['login', 'register', 'reset'].includes(next),
     username: next === 'register',
-    confirm: next === 'reset'
+    confirm: next === 'reset',
+    terms: next === 'register'
   })) {
     el(name + '-field').hidden = !visible;
     el(name).disabled = !visible;
@@ -368,10 +370,11 @@ form.addEventListener('submit', async event => {
       show('login', 'Password aggiornata. Ora puoi accedere.');
     } else if (action === 'register') {
       const username = el('username').value.trim();
+      if (!el('terms').checked) throw new Error('Per creare l’account accetta i Termini d’uso e l’Informativa sulla privacy.');
       if (username.length < 3) throw new Error('Il nome utente deve avere almeno 3 caratteri.');
       const available = await request('/rest/v1/rpc/is_username_available', {data: {candidate: username}});
       if (available !== true) throw new Error('Nome utente già utilizzato. Scegline un altro.');
-      const session = await emailFlow('signup', {email, password, data: {username}});
+      const session = await emailFlow('signup', {email, password, data: {username, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString()}});
       if (session?.access_token) {
         localStorage.removeItem(flowKey);
         saveSession(session);

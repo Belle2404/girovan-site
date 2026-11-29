@@ -66,3 +66,6 @@
 .delete-button{background:none;border:1px solid #c62828;color:#c62828;border-radius:22px;padding:9px 16px;font-size:15px;cursor:pointer}
 .delete-button:hover{background:#fdecec}
 .delete-button:disabled{opacity:.5;cursor:default}
+.account-card .terms-field{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.45}
+.account-card .terms-field input{width:auto;margin:3px 0 0;flex:none}
+.account-card .terms-field a{color:#0066cc}
