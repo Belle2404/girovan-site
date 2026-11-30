@@ -9,8 +9,8 @@ const fields = {
   reset: ['Scegli una nuova password', 'Salva password'],
   dashboard: ['Il tuo profilo', '']
 };
-const sessionKey = 'roadvan.web.session';
-const flowKey = 'roadvan.web.email-flow';
+const sessionKey = 'girovan.web.session';
+const flowKey = 'girovan.web.email-flow';
 const callback = location.origin + location.pathname;
 let mode;
 let resetSession;
@@ -59,7 +59,7 @@ async function request(path, {data, method = data === undefined ? 'GET' : 'POST'
       body: data === undefined ? undefined : JSON.stringify(data)
     });
   } catch {
-    throw new Error('Connessione a RoadVan non riuscita. Riprova tra poco.');
+    throw new Error('Connessione a GiroVan non riuscita. Riprova tra poco.');
   }
   const result = await response.json().catch(() => null);
   if (!response.ok) {
@@ -407,7 +407,7 @@ el('logout').addEventListener('click', async () => {
 });
 
 el('delete-account').addEventListener('click', async () => {
-  const conferma = confirm('Eliminare per sempre il tuo account RoadVan? Profilo, recensioni, foto, proposte in attesa o rifiutate e preferiti verranno cancellati e non si potranno recuperare. I luoghi già approvati restano sulla mappa senza il tuo nome.');
+  const conferma = confirm('Eliminare per sempre il tuo account GiroVan? Profilo, recensioni, foto, proposte in attesa o rifiutate e preferiti verranno cancellati e non si potranno recuperare. I luoghi già approvati restano sulla mappa senza il tuo nome.');
   if (!conferma) return;
   const button = el('delete-account');
   button.disabled = true;
@@ -419,7 +419,7 @@ el('delete-account').addEventListener('click', async () => {
     });
     if (!result?.deleted) throw new Error('Eliminazione non riuscita. Riprova tra poco.');
     sessionStorage.removeItem(sessionKey);
-    show('login', 'Il tuo account RoadVan è stato eliminato.');
+    show('login', 'Il tuo account GiroVan è stato eliminato.');
   } catch (error) {
     alert(error.message || 'Eliminazione non riuscita. Riprova tra poco.');
   } finally {
