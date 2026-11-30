@@ -12,3 +12,9 @@
 .privacy-text li{margin-bottom:6px}
 .privacy-text a{color:#0066cc;overflow-wrap:anywhere}
 footer a{color:inherit}
+.faq-list details{border:0;border-bottom:1px solid #e5e5ea;margin:0;padding:14px 0;border-radius:0;background:none;box-shadow:none}
+.faq-list summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:"+";color:#0066cc;font-weight:400;font-size:22px;line-height:1}
+.faq-list details[open] summary::after{content:"–"}
+.faq-list details p{margin:10px 0 0}
