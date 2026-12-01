@@ -49,12 +49,12 @@ function show(next, message = '') {
 }
 
 async function request(path, {data, method = data === undefined ? 'GET' : 'POST', token} = {}) {
-  const headers = {apikey: ROADVAN_AUTH.key};
+  const headers = {apikey: GIROVAN_AUTH.key};
   if (token) headers.Authorization = 'Bearer ' + token;
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   let response;
   try {
-    response = await fetch(ROADVAN_AUTH.url + path, {
+    response = await fetch(GIROVAN_AUTH.url + path, {
       method, headers, cache: 'no-store',
       body: data === undefined ? undefined : JSON.stringify(data)
     });
