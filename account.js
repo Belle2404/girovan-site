@@ -238,7 +238,7 @@ async function loadAccount() {
   loadCommunity(session.access_token, user.id);
   loadProfile(session.access_token, user.id);
   try {
-    const result = await request('/functions/v1/roadvan-api', {
+    const result = await request('/functions/v1/girovan-api', {
       data: {action: 'account-plan'}, token: session.access_token
     });
     if (mode !== 'dashboard' || !readSession()) return;
@@ -414,7 +414,7 @@ el('delete-account').addEventListener('click', async () => {
   try {
     const session = await currentSession();
     if (!session) return show('login', 'La sessione è scaduta. Accedi di nuovo per eliminare l’account.');
-    const result = await request('/functions/v1/roadvan-api', {
+    const result = await request('/functions/v1/girovan-api', {
       data: {action: 'delete-account', confirm: true}, token: session.access_token
     });
     if (!result?.deleted) throw new Error('Eliminazione non riuscita. Riprova tra poco.');
