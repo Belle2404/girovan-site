@@ -315,6 +315,11 @@ async function initialize() {
   const wanted = url.hash.slice(1);
   if (sections.includes(wanted)) section = wanted;
   if (url.search || (url.hash && !sections.includes(wanted))) history.replaceState(null, '', url.pathname);
+  if (fragment.has('access_token') && fragment.get('type') === 'invite') {
+    // Invito dalla dashboard di Supabase: il nuovo utente sceglie qui la password.
+    resetSession = fragment.get('access_token');
+    return show('reset', 'Benvenuto in GiroVan! Scegli la password del tuo account.');
+  }
   if (url.searchParams.has('error') || fragment.has('error') || fragment.has('access_token')) {
     return show('login', 'Link non valido o scaduto. Richiedine uno nuovo.');
   }
