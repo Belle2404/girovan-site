@@ -9,3 +9,4 @@
 
 [data-play=off] .play-on,[data-play=on] .play-off{display:none!important}.play-badge{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;border-radius:12px;padding:8px 18px 8px 14px;line-height:1.1;border:1px solid #000;transition:background .2s}.play-badge:hover{background:#1d1d1f}.play-badge svg{width:24px;height:24px;fill:currentColor}.play-badge span{display:flex;flex-direction:column;font-size:19px;font-weight:600;letter-spacing:-.3px}.play-badge small{font-size:10px;font-weight:500;letter-spacing:.2px;text-transform:uppercase}.closing .play-badge{padding:10px 22px 10px 16px}.faq .text-link{font-size:inherit}
 @media(max-width:600px){.hero-actions{flex-wrap:wrap;gap:14px 20px}}
+.reward .fit-copy .text-link{display:inline-block;margin-top:26px}.fit-card .fit-total{border-top:2px solid var(--ink);border-bottom:0}.fit-card .fit-total dt{color:var(--ink);font-weight:600}.fit-card .fit-total dd{color:var(--blue)}
