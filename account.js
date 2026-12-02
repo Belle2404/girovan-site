@@ -21,6 +21,7 @@ function show(next, message = '') {
   el('account-title').textContent = fields[next][0];
   el('submit').textContent = fields[next][1];
   feedback.textContent = message;
+  el('welcome').hidden = true;
   form.hidden = next === 'dashboard';
   el('dashboard').hidden = next !== 'dashboard';
   el('auth-card').hidden = next === 'dashboard';
@@ -320,11 +321,15 @@ async function initialize() {
     resetSession = fragment.get('access_token');
     return show('reset', 'Benvenuto in GiroVan! Scegli la password del tuo account.');
   }
+  if (fragment.has('access_token') && fragment.get('type') === 'signup') return emailConfirmed();
   if (url.searchParams.has('error') || fragment.has('error') || fragment.has('access_token')) {
     return show('login', 'Link non valido o scaduto. Richiedine uno nuovo.');
   }
   if (!code) return loadAccount();
   const flow = JSON.parse(localStorage.getItem(flowKey) || 'null');
+  // Registrazioni fatte nell'app: Supabase ha già confermato l'email prima di
+  // rimandare qui, ma il codice PKCE appartiene all'app e non a questo browser.
+  if (!flow) return emailConfirmed();
   if (!flow || Date.now() - flow.started > 86400000) {
     return show('login', 'Apri il link nello stesso browser in cui l’hai richiesto, oppure richiedine uno nuovo.');
   }
@@ -342,6 +347,11 @@ async function initialize() {
   } catch {
     show('login', 'Link non valido o scaduto. Richiedine uno nuovo.');
   }
+}
+
+function emailConfirmed() {
+  show('login', 'Email confermata! Ora puoi accedere nell’app GiroVan con la tua email e la tua password.');
+  el('welcome').hidden = false;
 }
 
 el('account-options').addEventListener('click', event => {

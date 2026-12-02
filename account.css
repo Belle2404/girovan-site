@@ -69,3 +69,11 @@
 .account-card .terms-field{display:flex;gap:10px;align-items:flex-start;font-weight:400;line-height:1.45}
 .account-card .terms-field input{width:auto;margin:3px 0 0;flex:none}
 .account-card .terms-field a{color:#0066cc}
+.offer-box{background:linear-gradient(135deg,#eef5ff,#f4f0ff);border-radius:20px;padding:20px 22px;margin:18px 0}
+.offer-tag{display:inline-block;margin:0 0 8px;border-radius:20px;background:#0071e3;color:#fff;padding:4px 11px;font-size:13px;font-weight:600}
+.offer-box h3{font-size:22px;margin:4px 0 12px}
+.offer-list{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:10px}
+.offer-list li{background:#fff;border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.offer-list s{color:#86868b}
+.offer-list small{color:#59595f;font-size:14px}
+.offer-note{margin:0;color:#59595f;line-height:1.5;font-size:15px}
